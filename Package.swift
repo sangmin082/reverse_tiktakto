@@ -15,7 +15,7 @@ let package = Package(
             path: "ReverseTicTacToe",
             exclude: ["App", "Views", "Assets.xcassets", "Info.plist", "PrivacyInfo.xcprivacy",
                       "InfoPlist.xcstrings", "Localizable.xcstrings"],
-            sources: ["Engine", "AI"]
+            sources: ["Engine", "AI", "Online"]
         ),
         .testTarget(
             name: "TicTacCoreTests",

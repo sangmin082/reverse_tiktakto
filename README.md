@@ -18,13 +18,16 @@ ReverseTicTacToe/
   App/      ReverseTicTacToeApp.swift
   Engine/   Board.swift(비트마스크 국면·직선 테이블) Game.swift(진행·판정·무르기) Puzzles.swift(배우기 미션)
   AI/       Bot.swift (네가맥스+알파베타+치환표 반복 심화, 점대칭 전략 / 쉬움·보통·어려움)
-  Views/    HomeView / GameScreen(GameModel) / BoardView / TutorialView / Theme / Haptics / Stats
+  Online/   RoomClient(WebSocket 클라이언트) OnlineConfig(서버 주소·게임 이름)
+  Views/    HomeView / GameScreen(GameModel) / OnlineScreen / BoardView / TutorialView / Theme / Haptics / Stats
 Tests/TicTacCoreTests/   엔진·AI 단위 테스트 (Package.swift)
 ```
 
 - **배우기**: 엔진이 끝까지 읽어서 정답을 판정하는 4개의 한 수 퍼즐
 - **컴퓨터 대전**: 쉬움/보통/어려움, 판마다 선·후공 교대, 난이도별 전적
 - **함께 하기**: 한 기기로 로컬 2인 대전
+- **온라인 대전**: 방을 만들면 6자리 방코드 발급, 친구가 코드로 입장하면 시작. 선공은 서버가 무작위 배정,
+  '한 판 더'를 누르면 양쪽이 선·후공을 바꿔 새 판
 - **위험한 칸 표시**: 지금 두면 지는 칸에 빨간 점 (설정으로 끄기 가능)
 
 ### AI 메모
@@ -33,6 +36,13 @@ Tests/TicTacCoreTests/   엔진·AI 단위 테스트 (Package.swift)
 - 자기 줄을 완성하는 '독' 칸은 다른 수가 없을 때만 두므로 실제 분기 수가 작다
 - 어려움은 후공일 때 확실한 승리를 못 찾으면 **점대칭 전략**을 쓴다: 상대 수를 판 중심에 대해
   뒤집어 따라 두면 먼저 줄을 완성할 수 없다
+
+### 온라인 대전 서버
+
+리버스 체스의 릴레이 서버(`sangmin082/reverse_chess`의 `server/`, Render 배포
+`wss://reverse-chess-server.onrender.com`)를 함께 쓴다. 방을 만들 때 `"game":"tictactoe"`를 보내
+체스 방과 섞이지 않는다. 서버는 수를 해석하지 않고 전달만 하며, 엔진이 결정적이라 같은 수열이면
+양쪽 판이 항상 일치한다. 재대국 요청도 같은 `move` 메시지(`{"rematch":true}`)로 전달된다.
 
 ## 빌드
 

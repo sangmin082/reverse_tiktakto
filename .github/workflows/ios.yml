@@ -13,8 +13,17 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      # 온라인 테스트용 릴레이 서버 (리버스 체스와 같은 서버)
+      - name: Start relay server
+        run: |
+          # 게임별 방 구분 브랜치가 아직 머지 전이면 그 브랜치를, 아니면 main을 쓴다
+          git clone --depth 1 --branch claude/relay-game-namespace https://github.com/sangmin082/reverse_chess "$RUNNER_TEMP/reverse_chess" \
+            || git clone --depth 1 https://github.com/sangmin082/reverse_chess "$RUNNER_TEMP/reverse_chess"
+          cd "$RUNNER_TEMP/reverse_chess/server" && npm ci --silent
+          PORT=8090 nohup node index.js > "$RUNNER_TEMP/relay.log" 2>&1 &
+          sleep 2 && curl -fsS http://127.0.0.1:8090/
       - name: swift test
-        run: swift test
+        run: RELAY_URL=ws://127.0.0.1:8090 swift test
 
   # 서명 없이 컴파일 검증 (Apple Developer 계정 불필요)
   # TestFlight 업로드는 .github/workflows/testflight.yml (fastlane) 사용
