@@ -39,7 +39,7 @@ App Store Connect에 그대로 붙여 넣을 값. 글자 수 제한은 괄호 �
 ### 프로모션 텍스트 (170)
 
 ```
-먼저 줄을 만들면 집니다. 4×4 판에서 상대를 '지는 칸'으로 몰아넣으세요. 컴퓨터와 세 단계 난이도로, 친구와 한 기기로 즐길 수 있습니다.
+먼저 줄을 만들면 집니다. 4×4 판에서 상대를 '지는 칸'으로 몰아넣으세요. 컴퓨터와 세 단계 난이도로, 친구와는 한 기기로 또는 방코드로 온라인에서 즐길 수 있습니다.
 ```
 
 ### 설명 (4000)
@@ -58,6 +58,9 @@ App Store Connect에 그대로 붙여 넣을 값. 글자 수 제한은 괄호 �
 ■ 함께 하기
 한 기기로 친구·가족과 번갈아 두세요.
 
+■ 온라인 대전
+방을 만들어 6자리 방코드를 친구에게 보내면 바로 대국이 시작됩니다. 회원가입 없이, 한 판 더 하면 선·후공이 바뀝니다.
+
 ■ 위험한 칸 표시
 지금 두면 지는 칸에 빨간 점을 찍어 줍니다. 익숙해지면 끄고 도전해 보세요.
 
@@ -66,13 +69,13 @@ App Store Connect에 그대로 붙여 넣을 값. 글자 수 제한은 괄호 �
 - 틱택토가 너무 쉽다고 느끼는 분
 - 아이와 함께 전략 게임을 하고 싶은 분
 
-광고 없음 · 인앱 결제 없음 · 데이터 수집 없음 · 오프라인 플레이
+광고 없음 · 인앱 결제 없음 · 데이터 수집 없음 · 온라인 대전 외에는 오프라인 플레이
 ```
 
 ### 키워드 (100)
 
 ```
-틱택토,삼목,오목,보드게임,두뇌게임,퍼즐,전략,2인용,오프라인,리버스,반대,수읽기,가족게임,논리,XO,tictactoe
+틱택토,삼목,오목,보드게임,두뇌게임,퍼즐,전략,2인용,온라인,대전,방코드,리버스,반대,수읽기,가족게임,XO,tictactoe
 ```
 
 ### 이 버전의 새로운 기능
@@ -84,9 +87,31 @@ App Store Connect에 그대로 붙여 넣을 값. 글자 수 제한은 괄호 �
 ### 앱 심사 정보 › 메모
 
 ```
-Reverse Tic-Tac-Toe on a 4x4 board: a player loses by completing three of their own marks in a row (horizontal, vertical or diagonal). The app is fully offline, requires no account or sign-in, and has no in-app purchases or ads.
+1. Screen recording
+A screen recording on a physical iPhone running the latest iOS is attached to our reply in App Review / available here: [VIDEO LINK]
+It starts from launching the app on the Home Screen and shows the tutorial, a full game against the computer, a rematch, a two-player game with undo, and online play. The app has no account registration, login, user-generated content or in-app purchases, so none of those flows exist.
 
-To try it: tap "컴퓨터 대전" (vs Computer) for a game against the AI, "함께 하기" (Two Players) for pass-and-play, or "배우기" (Learn) for four short puzzles. The app is also localized in English (switch the device language to English).
+2. Purpose and audience
+Reverse Tic-Tac-Toe is a board/puzzle game for players of all ages (rated 4+). On a 4x4 board, a player loses by completing three of their own marks in a row. Classic tic-tac-toe is quickly "solved" by most players; this reversed rule turns it into a short but deep strategy game: as the board fills, safe cells run out and the goal is to leave the opponent only losing moves. It offers a quick brain game for adults and a simple strategy game parents can play with children.
+
+3. How to use the main features
+No login, setup or sample files are needed. On the home screen:
+- "배우기" (Learn): four short puzzles; tap a cell and the app checks the answer.
+- "컴퓨터 대전" (vs Computer): play against the built-in AI. Choose 쉬움/보통/어려움 (Easy/Normal/Hard) below it. First and second player alternate each game; the record is shown under the board.
+- "함께 하기" (Two Players): two people take turns on one device.
+- "온라인 대전" (Online): tap "방 만들기" (Create Room) on one device to get a six-character room code, enter it on a second device and tap "입장" (Join); the game starts immediately. Online play needs two devices. If the server has been idle, the first connection can take up to a minute.
+- "규칙 한 장 보기" (The rules): one-page rules.
+In a game, "무르기" is Undo and "한 판 더" is Play again. The "위험한 칸 표시" (Show danger) switch marks cells that would lose right now with a red dot.
+The app is localized in Korean and English; set the device language to English to see the English UI.
+
+4. External services
+Only online play uses the network: a small WebSocket relay server we operate ourselves (hosted on Render, reverse-chess-server.onrender.com) forwards the room code and moves between the two players in real time and stores nothing. The app uses no third-party SDKs, analytics, ads, authentication, payment processors, data providers or AI services. The computer opponent is a search algorithm that runs entirely on the device.
+
+5. Regional differences
+None. The app functions identically in all regions; only the UI language follows the device setting (Korean or English).
+
+6. Regulated industry / third-party material
+Not applicable. The app is not in a regulated industry and contains no third-party protected material. All code, artwork and text are original.
 ```
 
 - 로그인 필요: 아니요 (데모 계정 없음)
@@ -113,7 +138,7 @@ To try it: tap "컴퓨터 대전" (vs Computer) for a game against the AI, "함�
 프로모션 텍스트:
 
 ```
-Make a line and you lose. Corner your opponent on a 4×4 board until every move they have completes a line. Play the computer at three levels or a friend on one device.
+Make a line and you lose. Corner your opponent on a 4×4 board until every move completes a line. Play the computer at three levels, or a friend on one device or online.
 ```
 
 설명:
@@ -132,14 +157,17 @@ Easy, Normal and Hard. You alternate first and second each game, and your record
 ■ Two Players
 Pass and play on one device.
 
+■ Online
+Create a room and send the six-character code to a friend; the game starts as soon as they join. No sign-up, and sides swap each time you play again.
+
 ■ Show danger
 A red dot marks every cell that would lose right now. Turn it off when you're ready.
 
-No ads · No in-app purchases · No data collected · Plays offline
+No ads · No in-app purchases · No data collected · Plays offline except online games
 ```
 
 키워드:
 
 ```
-tic tac toe,reverse,misere,board game,puzzle,strategy,brain,two player,offline,logic,noughts
+tic tac toe,reverse,misere,board game,puzzle,strategy,brain,two player,online,multiplayer,logic
 ```

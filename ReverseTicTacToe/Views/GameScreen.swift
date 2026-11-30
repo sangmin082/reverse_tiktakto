@@ -4,22 +4,40 @@ import Observation
 enum GameMode: Hashable {
     case vsBot(BotLevel)
     case twoPlayer
+    /// 온라인 대전 — 첫 판에서 내가 둘 쪽
+    case online(Player)
 }
 
-/// 한 판의 진행을 관리한다: 사람 입력, 봇 차례, 무르기, 전적 기록.
+/// 한 판의 진행을 관리한다: 사람 입력, 봇·온라인 상대 차례, 무르기, 재대국, 전적 기록.
 @MainActor
 @Observable
 final class GameModel {
     let mode: GameMode
     private(set) var game: Game
-    /// 컴퓨터 대전에서 사람이 잡은 쪽 (판마다 선·후공을 번갈아 맡는다)
+    /// 컴퓨터·온라인 대전에서 내가 잡은 쪽 (판마다 선·후공을 번갈아 맡는다)
     private(set) var humanSide: Player = .x
     private(set) var isThinking = false
+    private(set) var opponentLeft = false
     @ObservationIgnored private var botTask: Task<Void, Never>?
+    @ObservationIgnored private let client: RoomClient?
 
-    init(mode: GameMode) {
+    init(mode: GameMode, client: RoomClient? = nil) {
         self.mode = mode
+        self.client = client
         game = Game(variant: .square4)
+        if case .online(let me) = mode {
+            humanSide = me
+            client?.onRemoteEvent = { [weak self] event in self?.handleRemote(event) }
+            client?.onOpponentLeft = { [weak self] in
+                self?.opponentLeft = true
+                Haptics.failure()
+            }
+        }
+    }
+
+    var isOnline: Bool {
+        if case .online = mode { return true }
+        return false
     }
 
     var botLevel: BotLevel? {
@@ -27,11 +45,19 @@ final class GameModel {
         return nil
     }
 
+    /// 상대(컴퓨터 또는 온라인 상대)가 있는 대전인지
+    var hasOpponent: Bool { botLevel != nil || isOnline }
+
     var isBotTurn: Bool { botLevel != nil && game.toMove != humanSide && !game.isOver }
-    var canTap: Bool { !game.isOver && !isBotTurn && !isThinking }
+    var isRemoteTurn: Bool { isOnline && game.toMove != humanSide && !game.isOver }
+    var canTap: Bool { !game.isOver && !isBotTurn && !isRemoteTurn && !isThinking && !opponentLeft }
+
+    /// 온라인에서는 판이 끝난 뒤에만, 상대가 남아 있을 때만 새 판을 시작할 수 있다
+    var canRematch: Bool { isOnline ? game.isOver && !opponentLeft : true }
 
     var canUndo: Bool {
-        guard !isThinking else { return false }
+        // 온라인 대전은 무르기 없음 (양쪽 판이 어긋나지 않도록)
+        guard !isThinking, !isOnline else { return false }
         // 컴퓨터 대전: 사람이 둔 수가 하나라도 있어야 무를 수 있다
         if botLevel != nil { return game.moves.count >= (humanSide == .x ? 1 : 2) }
         return !game.moves.isEmpty
@@ -44,6 +70,7 @@ final class GameModel {
     func tap(_ cell: Int) {
         guard canTap, game.canPlay(cell) else { return }
         game.play(cell)
+        if isOnline { client?.sendMove(cell) }
         Haptics.move()
         afterMove()
     }
@@ -58,19 +85,42 @@ final class GameModel {
         Haptics.tap()
     }
 
-    /// 새 판. 컴퓨터 대전이면 선·후공을 바꾼다.
+    /// 새 판. 컴퓨터·온라인 대전이면 선·후공을 바꾼다. 온라인이면 상대에게도 알린다.
     func rematch() {
+        guard canRematch else { return }
+        if isOnline { client?.sendRematch() }
+        startNextGame()
+    }
+
+    private func startNextGame() {
         botTask?.cancel()
         isThinking = false
-        if botLevel != nil { humanSide = humanSide.opponent }
+        if hasOpponent { humanSide = humanSide.opponent }
         game = Game(variant: .square4)
         start()
+    }
+
+    /// 상대가 보낸 수·재대국 요청. 양쪽 판은 같은 수열을 따르므로 항상 일치한다.
+    private func handleRemote(_ event: RoomClient.RemoteEvent) {
+        switch event {
+        case .move(let cell):
+            guard isRemoteTurn, game.canPlay(cell) else { return }
+            game.play(cell)
+            Haptics.move()
+            afterMove()
+        case .rematch:
+            // 둘이 동시에 '한 판 더'를 누르면 먼저 시작된 새 판을 그대로 쓴다
+            guard game.isOver else { return }
+            startNextGame()
+        }
     }
 
     private func afterMove() {
         if let result = game.result {
             if let level = botLevel {
                 Stats.add(result, human: humanSide, level: level)
+                result.winner == humanSide ? Haptics.success() : Haptics.failure()
+            } else if isOnline {
                 result.winner == humanSide ? Haptics.success() : Haptics.failure()
             } else {
                 Haptics.failure()
@@ -108,6 +158,10 @@ struct GameScreen: View {
 
     init(mode: GameMode) {
         _model = State(initialValue: GameModel(mode: mode))
+    }
+
+    init(model: GameModel) {
+        _model = State(initialValue: model)
     }
 
     var body: some View {
@@ -198,24 +252,33 @@ struct GameScreen: View {
     }
 
     private func sideName(_ player: Player) -> LocalizedStringKey {
-        guard model.botLevel != nil else { return player == .x ? "X 선공" : "O 후공" }
-        return player == model.humanSide ? "나" : "컴퓨터"
+        if player == model.humanSide, model.hasOpponent { return "나" }
+        if model.isOnline { return "상대" }
+        if model.botLevel != nil { return "컴퓨터" }
+        return player == .x ? "X 선공" : "O 후공"
     }
 
     @ViewBuilder
     private var statusText: some View {
-        if let result = model.game.result {
-            switch (result.winner, model.botLevel) {
-            case (nil, _):
+        if model.opponentLeft {
+            Text("상대가 나가서 대국이 끝났습니다")
+        } else if let result = model.game.result {
+            if let winner = result.winner {
+                if model.isOnline {
+                    winner == model.humanSide ? Text("승리! 상대가 줄을 완성했습니다") : Text("패배… 줄을 완성하고 말았습니다")
+                } else if model.botLevel != nil {
+                    winner == model.humanSide ? Text("승리! 컴퓨터가 줄을 완성했습니다") : Text("패배… 줄을 완성하고 말았습니다")
+                } else {
+                    winner == .x ? Text("X 승리! O가 줄을 완성했습니다") : Text("O 승리! X가 줄을 완성했습니다")
+                }
+            } else {
                 Text("무승부 — 아무도 줄을 만들지 않았습니다")
-            case (let winner?, nil):
-                winner == .x ? Text("X 승리! O가 줄을 완성했습니다") : Text("O 승리! X가 줄을 완성했습니다")
-            case (let winner?, _):
-                winner == model.humanSide ? Text("승리! 컴퓨터가 줄을 완성했습니다") : Text("패배… 줄을 완성하고 말았습니다")
             }
         } else if model.isThinking {
             Text("컴퓨터가 생각 중…")
-        } else if model.botLevel != nil {
+        } else if model.isRemoteTurn {
+            Text("상대 차례입니다")
+        } else if model.hasOpponent {
             Text("당신 차례입니다")
         } else {
             model.game.toMove == .x ? Text("X 차례") : Text("O 차례")
@@ -227,14 +290,20 @@ struct GameScreen: View {
     private var footer: some View {
         VStack(spacing: 14) {
             HStack(spacing: 12) {
-                Button("무르기") { model.undo() }
-                    .buttonStyle(InkButtonStyle())
-                    .disabled(!model.canUndo || model.game.isOver)
-                    .opacity(model.canUndo && !model.game.isOver ? 1 : 0.35)
+                if !model.isOnline {
+                    Button("무르기") { model.undo() }
+                        .buttonStyle(InkButtonStyle())
+                        .disabled(!model.canUndo || model.game.isOver)
+                        .opacity(model.canUndo && !model.game.isOver ? 1 : 0.35)
+                }
 
-                Button { model.rematch() } label: { model.game.isOver ? Text("한 판 더") : Text("새로 시작") }
-                    .buttonStyle(InkButtonStyle(filled: model.game.isOver))
+                // 온라인에서는 판이 끝난 뒤에만 '한 판 더' (선·후공을 바꿔 둘이 함께 새 판)
+                if model.canRematch {
+                    Button { model.rematch() } label: { model.game.isOver ? Text("한 판 더") : Text("새로 시작") }
+                        .buttonStyle(InkButtonStyle(filled: model.game.isOver))
+                }
             }
+            .frame(minHeight: 48)
 
             HStack {
                 Toggle(isOn: $showDangerHints) {
