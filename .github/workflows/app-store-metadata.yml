@@ -1,0 +1,60 @@
+name: App Store metadata
+
+# store/metadata.json의 스토어 정보·심사 메모를 App Store Connect에 넣고, 최신 빌드를 연결하고,
+# 스크린샷·가격 등 남은 일을 실행 요약에 보고한다. 심사 제출은 하지 않는다.
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "심사용 화면 녹화 링크 (비우면 'App Review 답장에 첨부'로 적음)"
+        required: false
+        default: ""
+      dry_run:
+        description: "읽기만 하고 바꾸지 않기"
+        type: boolean
+        default: false
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write API key
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!name}" ] || { echo "::error::시크릿이 없습니다: $name"; exit 1; }
+          done
+          key_path="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$key_path"
+          echo "ASC_KEY_PATH=$key_path" >> "$GITHUB_ENV"
+
+      # GitHub Pages가 켜져 있으면 github.io 주소를, 아니면 이 커밋에 고정된 githack 주소를 쓴다
+      - name: Pick page URLs
+        run: |
+          pages="https://sangmin082.github.io/reverse_tiktakto"
+          if curl -fsS -o /dev/null "$pages/privacy.html"; then
+            base="$pages"
+            support="$pages/"
+          else
+            base="https://rawcdn.githack.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/docs"
+            support="$base/index.html"
+          fi
+          curl -fsS -o /dev/null "$base/privacy.html"
+          curl -fsS -o /dev/null "$support"
+          echo "SUPPORT_URL=$support" >> "$GITHUB_ENV"
+          echo "PRIVACY_URL=$base/privacy.html" >> "$GITHUB_ENV"
+
+      - name: Update App Store Connect
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" scripts/asc_metadata.py

@@ -1,0 +1,27 @@
+{
+  "bundle_id": "com.reversetictactoe.game",
+  "version": "1.0",
+  "app_info": {
+    "ko": {
+      "name": "리버스 틱택토",
+      "subtitle": "먼저 줄을 만들면 지는 틱택토"
+    },
+    "en-US": {
+      "name": "Reverse Tic-Tac-Toe",
+      "subtitle": "Make a line, lose the game"
+    }
+  },
+  "version_localizations": {
+    "ko": {
+      "description": "틱택토를 거꾸로! 자기 말 3개가 한 줄이 되면 지는 게임입니다.\n\n4×4 판에 X와 O를 번갈아 둡니다. 가로·세로·대각선 어디든 내 말 3개가 이어지면 그 순간 패배. 판이 채워질수록 둘 수 있는 안전한 칸은 줄어들고, 결국 상대에게 '지는 칸'만 남겨 두는 쪽이 이깁니다. 규칙은 10초 만에 배우지만, 수를 읽기 시작하면 생각보다 훨씬 깊습니다.\n\n■ 배우기\n네 개의 미션으로 감을 잡으세요. 정답은 엔진이 끝까지 읽어서 판정합니다.\n\n■ 컴퓨터 대전\n쉬움·보통·어려움 세 단계. 판마다 선공과 후공이 바뀌고, 난이도별 전적이 쌓입니다. '어려움'은 끝까지 수를 읽는 만만치 않은 상대입니다.\n\n■ 함께 하기\n한 기기로 친구·가족과 번갈아 두세요.\n\n■ 온라인 대전\n방을 만들어 6자리 방코드를 친구에게 보내면 바로 대국이 시작됩니다. 회원가입 없이, 한 판 더 하면 선·후공이 바뀝니다.\n\n■ 위험한 칸 표시\n지금 두면 지는 칸에 빨간 점을 찍어 줍니다. 익숙해지면 끄고 도전해 보세요.\n\n■ 이런 분께\n- 짧고 깊은 두뇌 게임을 찾는 분\n- 틱택토가 너무 쉽다고 느끼는 분\n- 아이와 함께 전략 게임을 하고 싶은 분\n\n광고 없음 · 인앱 결제 없음 · 데이터 수집 없음 · 온라인 대전 외에는 오프라인 플레이",
+      "keywords": "틱택토,삼목,오목,보드게임,두뇌게임,퍼즐,전략,2인용,온라인,대전,방코드,리버스,반대,수읽기,가족게임,XO,tictactoe",
+      "promotionalText": "먼저 줄을 만들면 집니다. 4×4 판에서 상대를 '지는 칸'으로 몰아넣으세요. 컴퓨터와 세 단계 난이도로, 친구와는 한 기기로 또는 방코드로 온라인에서 즐길 수 있습니다."
+    },
+    "en-US": {
+      "description": "Tic-tac-toe, turned upside down: if three of your own marks form a line, you lose.\n\nTake turns placing X and O on a 4×4 board. Across, down or diagonal — the moment three of yours line up, the game is over. As the board fills, safe cells run out, and the winner is whoever leaves the opponent nothing but losing moves. The rules take ten seconds; the game goes much deeper.\n\n■ Learn\nFour short missions to get the feel. Answers are checked by an engine that reads the game to the end.\n\n■ vs Computer\nEasy, Normal and Hard. You alternate first and second each game, and your record is kept for each level.\n\n■ Two Players\nPass and play on one device.\n\n■ Online\nCreate a room and send the six-character code to a friend; the game starts as soon as they join. No sign-up, and sides swap each time you play again.\n\n■ Show danger\nA red dot marks every cell that would lose right now. Turn it off when you're ready.\n\nNo ads · No in-app purchases · No data collected · Plays offline except online games",
+      "keywords": "tic tac toe,reverse,misere,board game,puzzle,strategy,brain,two player,online,multiplayer,logic",
+      "promotionalText": "Make a line and you lose. Corner your opponent on a 4×4 board until every move completes a line. Play the computer at three levels, or a friend on one device or online."
+    }
+  },
+  "review_notes": "1. Screen recording\nA screen recording on a physical iPhone running the latest iOS {VIDEO}\nIt starts from launching the app on the Home Screen and shows the tutorial, a full game against the computer, a rematch, a two-player game with undo, and online play. The app has no account registration, login, user-generated content or in-app purchases, so none of those flows exist.\n\n2. Purpose and audience\nReverse Tic-Tac-Toe is a board/puzzle game for players of all ages (rated 4+). On a 4x4 board, a player loses by completing three of their own marks in a row. Classic tic-tac-toe is quickly \"solved\" by most players; this reversed rule turns it into a short but deep strategy game: as the board fills, safe cells run out and the goal is to leave the opponent only losing moves. It offers a quick brain game for adults and a simple strategy game parents can play with children.\n\n3. How to use the main features\nNo login, setup or sample files are needed. On the home screen:\n- \"배우기\" (Learn): four short puzzles; tap a cell and the app checks the answer.\n- \"컴퓨터 대전\" (vs Computer): play against the built-in AI. Choose 쉬움/보통/어려움 (Easy/Normal/Hard) below it. First and second player alternate each game; the record is shown under the board.\n- \"함께 하기\" (Two Players): two people take turns on one device.\n- \"온라인 대전\" (Online): tap \"방 만들기\" (Create Room) on one device to get a six-character room code, enter it on a second device and tap \"입장\" (Join); the game starts immediately. Online play needs two devices. If the server has been idle, the first connection can take up to a minute.\n- \"규칙 한 장 보기\" (The rules): one-page rules.\nIn a game, \"무르기\" is Undo and \"한 판 더\" is Play again. The \"위험한 칸 표시\" (Show danger) switch marks cells that would lose right now with a red dot.\nThe app is localized in Korean and English; set the device language to English to see the English UI.\n\n4. External services\nOnly online play uses the network: a small WebSocket relay server we operate ourselves (hosted on Render, reverse-chess-server.onrender.com) forwards the room code and moves between the two players in real time and stores nothing. The app uses no third-party SDKs, analytics, ads, authentication, payment processors, data providers or AI services. The computer opponent is a search algorithm that runs entirely on the device.\n\n5. Regional differences\nNone. The app functions identically in all regions; only the UI language follows the device setting (Korean or English).\n\n6. Regulated industry / third-party material\nNot applicable. The app is not in a regulated industry and contains no third-party protected material. All code, artwork and text are original."
+}
