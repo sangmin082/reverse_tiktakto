@@ -147,7 +147,7 @@ def main():
 
     # 3) 심사 메모
     video = (f"is available here: {video_url}" if video_url
-             else "is attached to our reply in App Review.")
+             else "is attached to this submission (App Review Information > Attachment).")
     notes = meta["review_notes"].replace("{VIDEO}", video)
     if len(notes) > 4000:
         sys.exit(f"::error::심사 메모가 4000자를 넘습니다 ({len(notes)})")
@@ -181,7 +181,7 @@ def main():
     summary(f"| 이름·부제·설명·키워드·프로모션 (한국어, 영어) | 입력함 |")
     summary(f"| 지원·마케팅 URL | {support_url} |")
     summary(f"| 개인정보 처리방침 URL | {privacy_url} |")
-    summary(f"| 심사 메모 | 입력함 ({len(notes)}자){' · 영상 링크 포함' if video_url else ' · 영상은 App Review 답장에 첨부'} |")
+    summary(f"| 심사 메모 | 입력함 ({len(notes)}자){' · 영상 링크 포함' if video_url else ' · 영상은 심사 정보 첨부 파일로'} |")
     summary(f"| 심사 연락처 | {'있음' if has_contact else '**없음: 웹에서 이름·전화·이메일 입력**'} |")
     summary(f"| 빌드 | {build_number or '**처리된 빌드 없음**'} |")
 
@@ -204,7 +204,7 @@ def main():
               for m in price.get("data", []) if m["relationships"]["appPricePoint"]["data"]["id"] in points]
     summary(f"| 가격 (기준 국가) | {', '.join(prices) or '**설정 안 됨**'} |")
 
-    summary("\n남은 일: App Review 답장에 영상 첨부(링크를 넣지 않았다면) → 웹에서 '심사를 위해 제출'")
+    summary("\n남은 일: 앱 심사 정보 › 첨부 파일에 영상 올리기(링크를 넣지 않았다면) → 웹에서 '심사를 위해 제출'")
 
 
 if __name__ == "__main__":
