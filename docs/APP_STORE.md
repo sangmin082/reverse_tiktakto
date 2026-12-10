@@ -2,6 +2,9 @@
 
 App Store Connect에 그대로 붙여 넣을 값. 글자 수 제한은 괄호 안.
 
+> 자동 입력: Actions → **App Store metadata** → Run workflow 하면 `store/metadata.json`의 문구·URL·심사 메모를
+> 넣고 최신 빌드를 연결한 뒤, 스크린샷·가격 등 남은 일을 실행 요약에 보고한다 (심사 제출은 웹에서).
+
 ## 앱 정보
 
 | 항목 | 값 |
